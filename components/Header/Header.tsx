@@ -14,11 +14,11 @@ const Header = () => (
             Home
           </Link>
         </li>
-        <li>
+        {/* <li>
           <Link className={css.navigationLink} href="/notes/filter/all">
             Notes
           </Link>
-        </li>
+        </li> */}
 
         <AuthNavigation />
       </ul>

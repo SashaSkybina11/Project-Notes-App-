@@ -71,14 +71,22 @@
   font-weight: 500;
 }
 
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  width: 100%;
+}
+
 .saveButton {
   padding: 12px 24px;
   font-size: 18px;
-  font-weight: 600;
-  background-color: #0d6efd;
-  color: white;
-  border: none;
-  border-radius: 8px;
+
+  color: #5ed337;
+  background-color: transparent;
+  border: 2px solid #5ed337;
+  border-radius: 20px;
   cursor: pointer;
   transition: background-color 0.3s ease;
   align-self: stretch;
@@ -86,16 +94,19 @@
 }
 
 .saveButton:hover {
-  background-color: #0b5ed7;
+  background-color: #5ed337;
+  color: white;
+  border: 2px solid #0de029;
 }
 
 .cancelButton {
   padding: 8px 16px;
+
   font-size: 16px;
   background-color: transparent;
-  color: #6c757d;
-  border: 2px solid #6c757d;
-  border-radius: 8px;
+  color: #dc3545;
+  border: 1px solid #dc3545;
+  border-radius: 20px;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -103,11 +114,44 @@
 }
 
 .cancelButton:hover {
-  background-color: #6c757d;
+  background-color: #dc3545;
   color: white;
 }
-.actions {
+
+.saveButton,
+.cancelButton {
   display: flex;
-  gap: 12px;
-  margin-top: 20px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.saveButton svg,
+.cancelButton svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .mainContent {
+    padding: 24px 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .profileCard {
+    padding: 20px;
+  }
+
+  .formTitle {
+    font-size: 26px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .saveButton,
+  .cancelButton {
+    width: 100%;
+  }
 }

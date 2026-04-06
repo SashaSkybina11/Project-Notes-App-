@@ -61,8 +61,15 @@ export async function checkSession() {
 
   return res;
 }
+
 export const updateMe = async (payload: UpdateUserRequest) => {
-  const res = await nextServer.put<User>("/auth/me", payload);
+  const cookieHeader = await getCookieHeader();
+  const res = await nextServer.put<User>("/auth/me", payload, {
+    headers: {
+      Cookie: cookieHeader,
+    },
+  });
+
   return res.data;
 };
 

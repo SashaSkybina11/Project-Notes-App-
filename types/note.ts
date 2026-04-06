@@ -16,3 +16,11 @@ export const noteTags: NoteTag[] = [
   "Meeting",
   "Shopping",
 ];
+
+export const noteTagColors: Partial<Record<NoteTag, string>> = {
+  Todo: "#aedfe899",
+  Work: "#fbeb9566",
+  Personal: "#fdbaa366",
+  Meeting: "#b6a5cb66",
+  Shopping: "#97d2bc99",
+};

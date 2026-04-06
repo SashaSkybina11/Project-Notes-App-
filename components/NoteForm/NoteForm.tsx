@@ -8,6 +8,8 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useNoteDraftStore } from "@/lib/store/noteStore";
 import { createNote } from "@/lib/api/clientApi";
+import { TiDelete } from "react-icons/ti";
+import { IoCreateOutline } from "react-icons/io5";
 
 interface NoteFormValues {
   title: string;
@@ -146,7 +148,7 @@ export default function NoteForm() {
           className={css.cancelButton}
           onClick={handleCancel}
         >
-          Cancel
+          Cancel <TiDelete size={20} />
         </button>
         <button
           type="submit"
@@ -155,6 +157,7 @@ export default function NoteForm() {
           formAction={handleSubmit}
         >
           {isPending ? "Creating..." : "Create note"}
+          <IoCreateOutline size={20} />
         </button>
       </div>
     </form>

@@ -4,6 +4,8 @@ import css from "./EditProfilePage.module.css";
 import { useEffect, useState } from "react";
 import { getMe, updateMe } from "@/lib/api/clientApi";
 import { useRouter } from "next/navigation";
+import { TiDelete } from "react-icons/ti";
+import { FaRegSave } from "react-icons/fa";
 
 const Page = () => {
   const router = useRouter();
@@ -75,14 +77,14 @@ const Page = () => {
 
           <div className={css.actions}>
             <button type="submit" className={css.saveButton}>
-              Save
+              Save <FaRegSave size={18} />
             </button>
             <button
               type="button"
               className={css.cancelButton}
               onClick={handleCancel}
             >
-              Cancel
+              Cancel <TiDelete size={20} />
             </button>
           </div>
         </form>

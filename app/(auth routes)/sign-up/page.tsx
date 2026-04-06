@@ -6,6 +6,7 @@ import { ApiError } from "@/app/api/api";
 import { register, RegisterRequest } from "@/lib/api/clientApi";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/store/authStore";
+import { IoCloudDoneOutline } from "react-icons/io5";
 
 const Page = () => {
   const router = useRouter();
@@ -38,8 +39,8 @@ const Page = () => {
 
   return (
     <main className={css.mainContent}>
-      <h1 className={css.formTitle}>Sign up</h1>
       <form className={css.form} action={handleSubmit}>
+        <h1 className={css.formTitle}>Sign up</h1>
         <div className={css.formGroup}>
           <label htmlFor="email">Email</label>
           <input
@@ -64,7 +65,7 @@ const Page = () => {
 
         <div className={css.actions}>
           <button type="submit" className={css.submitButton}>
-            Register
+            Register <IoCloudDoneOutline size={18} />
           </button>
         </div>
 

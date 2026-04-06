@@ -5,49 +5,68 @@ import { useAuthStore } from "@/lib/store/authStore";
 import { logout } from "@/lib/api/clientApi";
 import { useRouter } from "next/navigation";
 
+import { BiLogOut } from "react-icons/bi";
+
 const AuthNavigation = () => {
   const router = useRouter();
-  // Отримуємо поточну сесію та юзера
   const { isAuthenticated, user } = useAuthStore();
-  // Отримуємо метод очищення глобального стану
   const clearIsAuthenticated = useAuthStore(
     (state) => state.clearIsAuthenticated,
   );
 
   const handleLogout = async () => {
-    // Викликаємо logout
     await logout();
-    // Чистимо глобальний стан
     clearIsAuthenticated();
-    // Виконуємо навігацію на сторінку авторизації
     router.push("/sign-in");
   };
-  return isAuthenticated ? (
+
+  return (
     <>
-      <li className={css.navigationItem}>
-        <Link href="/profile" prefetch={false} className={css.navigationLink}>
-          Profile
-        </Link>
-      </li>
-      <li className={css.navigationItem}>
-        <p className={css.userEmail}>{user?.email}</p>
-        <button className={css.logoutButton} onClick={handleLogout}>
-          Logout
-        </button>
-      </li>
-    </>
-  ) : (
-    <>
-      <li className={css.navigationItem}>
-        <Link href="/sign-in" prefetch={false} className={css.navigationLink}>
-          Login
-        </Link>
-      </li>
-      <li className={css.navigationItem}>
-        <Link href="/sign-up" prefetch={false} className={css.navigationLink}>
-          Sign up
-        </Link>
-      </li>
+      {isAuthenticated ? (
+        <>
+          <li className={css.navigationItem}>
+            <Link className={css.navigationLink} href="/notes/filter/all">
+              Notes
+            </Link>
+          </li>
+          <li className={css.navigationItem}>
+            <Link
+              href="/profile"
+              prefetch={false}
+              className={css.navigationLink}
+            >
+              Profile
+            </Link>
+          </li>
+          <li className={css.navigationItem}>
+            <span className={css.userEmailTag}>{user?.email}</span>
+            <button className={css.logoutButton} onClick={handleLogout}>
+              Logout <BiLogOut size={18} />
+            </button>
+          </li>
+        </>
+      ) : (
+        <>
+          <li className={css.navigationItem}>
+            <Link
+              href="/sign-in"
+              prefetch={false}
+              className={css.navigationLink}
+            >
+              Login
+            </Link>
+          </li>
+          <li className={css.navigationItem}>
+            <Link
+              href="/sign-up"
+              prefetch={false}
+              className={css.navigationLink}
+            >
+              Sign up
+            </Link>
+          </li>
+        </>
+      )}
     </>
   );
 };

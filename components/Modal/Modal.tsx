@@ -3,6 +3,7 @@ import css from "./Modal.module.css";
 import { createPortal } from "react-dom";
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { TiDelete } from "react-icons/ti";
 
 interface ModalProps {
   children: React.ReactNode;
@@ -52,7 +53,7 @@ const Modal = ({ children, onClose }: ModalProps) => {
           onClick={close}
           aria-label="Close modal"
         >
-          &times;
+          <TiDelete size={30} />
         </button>
         {children}
       </div>

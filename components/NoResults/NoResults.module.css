@@ -10,3 +10,10 @@
   background-color: #efe3ec;
   border-color: #ddb0d8;
 }
+
+@media (max-width: 560px) {
+  .text {
+    margin: 24px auto;
+    font-size: 15px;
+  }
+}

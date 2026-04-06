@@ -1,38 +1,75 @@
 .navigationItem {
   display: flex;
   align-items: center;
+  gap: 12px;
 }
 
 .navigationLink {
   text-decoration: none;
   color: white;
-  font-size: 1rem;
+  font-weight: 500;
+  transition: color 0.3s ease;
 }
 
 .navigationLink:hover {
   color: #ddd;
 }
 
-.userEmail {
-  color: white;
-  margin-right: 0.5rem;
-  font-size: 0.9rem;
+.userEmailTag {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  background: linear-gradient(135deg, #5e5e5e, #888);
+  color: #fff;
+  font-size: 0.85rem;
+
+  border-radius: 12px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .logoutButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: transparent;
   border: 1px solid white;
   color: white;
   padding: 0.3rem 0.6rem;
-  border-radius: 4px;
+  border-radius: 20px;
   cursor: pointer;
   font-size: 0.9rem;
+  line-height: 1;
   transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+    background-color 0.3s,
+    color 0.3s;
 }
 
 .logoutButton:hover {
   background-color: white;
   color: #333;
+}
+
+@media (max-width: 768px) {
+  .navigationItem {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .userEmailTag {
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .logoutButton {
+    width: 100%;
+    justify-content: center;
+  }
 }

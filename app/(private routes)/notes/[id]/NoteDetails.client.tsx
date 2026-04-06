@@ -5,6 +5,8 @@ import { useParams } from "next/navigation";
 
 import css from "./NoteDetails.module.css";
 import { fetchNoteById } from "@/lib/api/clientApi";
+import Loader from "@/components/Loader/Loader";
+import { NoteTag, noteTagColors } from "@/types/note";
 
 export default function NoteDetailsClient() {
   const { id } = useParams<{ id: string }>();
@@ -15,9 +17,11 @@ export default function NoteDetailsClient() {
     refetchOnMount: false,
   });
 
-  if (isLoading) return <p>Loading, please wait...</p>;
+  if (isLoading) return <Loader />;
 
   if (error || !data) return <p>Something went wrong.</p>;
+
+  const tagColor = noteTagColors[data.tag as NoteTag] ?? "#ddd";
 
   return (
     <div className={css.container}>
@@ -25,7 +29,9 @@ export default function NoteDetailsClient() {
         <div className={css.header}>
           <h2>{data.title}</h2>
         </div>
-        <p className={css.tag}>{data.tag}</p>
+        <p className={css.tag} style={{ backgroundColor: tagColor }}>
+          {data.tag}
+        </p>
         <p className={css.content}>{data.content}</p>
         <p className={css.date}>{data.createdAt}</p>
       </div>

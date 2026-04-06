@@ -3,11 +3,15 @@ import {
   QueryClient,
   dehydrate,
 } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
+import { Metadata } from "next";
+import { redirect } from "next/navigation";
+
+import { NOTES_PER_PAGE } from "@/lib/constants/notes";
+import { fetchNotes } from "@/lib/api/serverApi";
+import { NoteTag } from "@/types/note";
 
 import NotesClient from "./Notes.client";
-import { NoteTag } from "@/types/note";
-import { Metadata } from "next";
-import { fetchNotes } from "@/lib/api/serverApi";
 
 type PropsMeta = {
   params: Promise<{ slug: string[] }>;
@@ -18,6 +22,7 @@ export async function generateMetadata({
 }: PropsMeta): Promise<Metadata> {
   const { slug } = await params;
   const filter = slug[0] === "all" ? "All" : slug[0];
+
   return {
     title: `Note: ${filter}`,
     description: "Browse notes filtered by ${filter}.",
@@ -48,12 +53,24 @@ export default async function NotesPage({ params }: Props) {
     | undefined;
 
   const queryClient = new QueryClient();
+  const queryKey = ["notes", 1, "", category] as const;
 
-  await queryClient.prefetchQuery({
-    queryKey: ["notes", 1, "", category],
-    queryFn: () =>
-      fetchNotes({ page: 1, perPage: 12, search: "", tag: category }),
-  });
+  try {
+    const initialNotes = await fetchNotes({
+      page: 1,
+      perPage: NOTES_PER_PAGE,
+      search: "",
+      tag: category,
+    });
+
+    queryClient.setQueryData(queryKey, initialNotes);
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 401) {
+      redirect("/sign-in");
+    }
+
+    throw error;
+  }
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

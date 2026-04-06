@@ -1,89 +1,144 @@
-// proxy.ts
-
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { parse } from "cookie";
+
 import { checkSession } from "./lib/api/serverApi";
 
-const privateRoutes = ["/profile", "/notes/:path*"];
+const privateRoutes = ["/profile", "/notes"];
 const publicRoutes = ["/sign-in", "/sign-up"];
+
+const matchesRoute = (pathname: string, routes: string[]) => {
+  return routes.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+};
+
+const getCookieOptions = (
+  cookieStr: string,
+  parsed: Record<string, string | undefined>,
+) => {
+  const rawSameSite = parsed.SameSite?.toLowerCase();
+  const sameSite: "lax" | "strict" | "none" | undefined =
+    rawSameSite === "lax" ||
+    rawSameSite === "strict" ||
+    rawSameSite === "none"
+      ? rawSameSite
+      : undefined;
+
+  return {
+    expires: parsed.Expires ? new Date(parsed.Expires) : undefined,
+    path: parsed.Path ?? "/",
+    maxAge: parsed["Max-Age"] ? Number(parsed["Max-Age"]) : undefined,
+    httpOnly: /(?:^|;\s*)HttpOnly(?:;|$)/i.test(cookieStr),
+    secure: /(?:^|;\s*)Secure(?:;|$)/i.test(cookieStr),
+    sameSite,
+  };
+};
+
+const applyCookiesToRequest = (
+  request: NextRequest,
+  setCookie: string | string[],
+) => {
+  const cookieArray = Array.isArray(setCookie) ? setCookie : [setCookie];
+
+  for (const cookieStr of cookieArray) {
+    const parsed = parse(cookieStr);
+
+    if (parsed.accessToken) {
+      request.cookies.set("accessToken", parsed.accessToken);
+    }
+
+    if (parsed.refreshToken) {
+      request.cookies.set("refreshToken", parsed.refreshToken);
+    }
+  }
+};
+
+const applyCookiesToResponse = (
+  response: NextResponse,
+  setCookie: string | string[],
+) => {
+  const cookieArray = Array.isArray(setCookie) ? setCookie : [setCookie];
+
+  for (const cookieStr of cookieArray) {
+    const parsed = parse(cookieStr);
+    const options = getCookieOptions(cookieStr, parsed);
+
+    if (parsed.accessToken) {
+      response.cookies.set({
+        name: "accessToken",
+        value: parsed.accessToken,
+        ...options,
+      });
+    }
+
+    if (parsed.refreshToken) {
+      response.cookies.set({
+        name: "refreshToken",
+        value: parsed.refreshToken,
+        ...options,
+      });
+    }
+  }
+};
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("accessToken")?.value;
-  const refreshToken = cookieStore.get("refreshToken")?.value;
+  const accessToken = request.cookies.get("accessToken")?.value;
+  const refreshToken = request.cookies.get("refreshToken")?.value;
 
-  const isPublicRoute = publicRoutes.some((route) =>
-    pathname.startsWith(route),
-  );
-  const isPrivateRoute = privateRoutes.some((route) =>
-    pathname.startsWith(route),
-  );
+  const isPublicRoute = matchesRoute(pathname, publicRoutes);
+  const isPrivateRoute = matchesRoute(pathname, privateRoutes);
 
   if (!accessToken) {
     if (refreshToken) {
-      // Якщо accessToken відсутній, але є refreshToken — потрібно перевірити сесію навіть для публічного маршруту,
-      // адже сесія може залишатися активною, і тоді потрібно заборонити доступ до публічного маршруту.
-      const data = await checkSession();
-      const setCookie = data.headers["set-cookie"];
+      try {
+        const data = await checkSession();
+        const setCookie = data.headers["set-cookie"];
 
-      if (setCookie) {
-        const cookieArray = Array.isArray(setCookie) ? setCookie : [setCookie];
-        for (const cookieStr of cookieArray) {
-          const parsed = parse(cookieStr);
-          const options = {
-            expires: parsed.Expires ? new Date(parsed.Expires) : undefined,
-            path: parsed.Path,
-            maxAge: Number(parsed["Max-Age"]),
-          };
-          if (parsed.accessToken)
-            cookieStore.set("accessToken", parsed.accessToken, options);
-          if (parsed.refreshToken)
-            cookieStore.set("refreshToken", parsed.refreshToken, options);
+        if (setCookie) {
+          applyCookiesToRequest(request, setCookie);
+
+          const response = isPublicRoute
+            ? NextResponse.redirect(new URL("/profile", request.url))
+            : NextResponse.next({
+                request: {
+                  headers: new Headers(request.headers),
+                },
+              });
+
+          applyCookiesToResponse(response, setCookie);
+
+          if (isPublicRoute || isPrivateRoute) {
+            return response;
+          }
+
+          return response;
         }
-        // Якщо сесія все ще активна:
-        // для публічного маршруту — виконуємо редірект на головну.
-        if (isPublicRoute) {
-          return NextResponse.redirect(new URL("/profile", request.url), {
-            headers: {
-              Cookie: cookieStore.toString(),
-            },
-          });
-        }
-        // для приватного маршруту — дозволяємо доступ
+      } catch {
         if (isPrivateRoute) {
-          return NextResponse.next({
-            headers: {
-              Cookie: cookieStore.toString(),
-            },
-          });
+          return NextResponse.redirect(new URL("/sign-in", request.url));
         }
       }
     }
-    // Якщо refreshToken або сесії немає:
-    // публічний маршрут — дозволяємо доступ
+
     if (isPublicRoute) {
       return NextResponse.next();
     }
 
-    // приватний маршрут — редірект на сторінку входу
     if (isPrivateRoute) {
       return NextResponse.redirect(new URL("/sign-in", request.url));
     }
+
+    return NextResponse.next();
   }
 
-  // Якщо accessToken існує:
-  // публічний маршрут — виконуємо редірект на головну
   if (isPublicRoute) {
     return NextResponse.redirect(new URL("/profile", request.url));
   }
-  // приватний маршрут — дозволяємо доступ
-  if (isPrivateRoute) {
-    return NextResponse.next();
-  }
+
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/profile/:path*", "/sign-in", "/sign-up"],
+  matcher: ["/profile/:path*", "/notes/:path*", "/sign-in", "/sign-up"],
 };

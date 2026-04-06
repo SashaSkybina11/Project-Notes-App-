@@ -6,6 +6,7 @@ import { ApiError } from "@/app/api/api";
 import { login, LoginRequest } from "@/lib/api/clientApi";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/store/authStore";
+import { BiLogIn } from "react-icons/bi";
 
 const Page = () => {
   const router = useRouter();
@@ -64,7 +65,7 @@ const Page = () => {
 
         <div className={css.actions}>
           <button type="submit" className={css.submitButton}>
-            Log in
+            Log in <BiLogIn size={18} />
           </button>
         </div>
 
