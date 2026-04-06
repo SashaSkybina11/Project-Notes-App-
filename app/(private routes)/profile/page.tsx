@@ -1,16 +1,20 @@
 import Image from "next/image";
-import css from "./ProfilePage.module.css";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { Metadata } from "next";
+
 import { getServerMe } from "@/lib/api/serverApi";
+import { AVATAR_COOKIE_NAME, getAvatarSrc } from "@/lib/constants/avatars";
+
+import css from "./ProfilePage.module.css";
 
 export const metadata: Metadata = {
   title: "My profile",
   description: "User profile page in NoteHub",
   openGraph: {
-    title: `My profile`,
+    title: "My profile",
     description: "User profile page in NoteHub",
-    url: `09-auth-azure-chi.vercel.app`,
+    url: "09-auth-azure-chi.vercel.app",
     siteName: "NoteHub",
     images: [
       {
@@ -25,6 +29,9 @@ export const metadata: Metadata = {
 
 const Page = async () => {
   const user = await getServerMe();
+  const cookieStore = await cookies();
+  const avatarFromCookie = cookieStore.get(AVATAR_COOKIE_NAME)?.value;
+
   return (
     <main className={css.mainContent}>
       <div className={css.profileCard}>
@@ -34,15 +41,17 @@ const Page = async () => {
             Edit Profile
           </Link>
         </div>
+
         <div className={css.avatarWrapper}>
           <Image
-            src="/default-avatar.png"
+            src={getAvatarSrc(avatarFromCookie || user.avatar)}
             alt="User Avatar"
             width={120}
             height={120}
             className={css.avatar}
           />
         </div>
+
         <div className={css.profileInfo}>
           <p>Username: {user.username}</p>
           <p>Email: {user.email}</p>

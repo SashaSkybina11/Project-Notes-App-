@@ -1,30 +1,54 @@
 "use client";
-import Image from "next/image";
-import css from "./EditProfilePage.module.css";
+
 import { useEffect, useState } from "react";
-import { getMe, updateMe } from "@/lib/api/clientApi";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { TiDelete } from "react-icons/ti";
 import { FaRegSave } from "react-icons/fa";
+
+import { getMe, updateMe } from "@/lib/api/clientApi";
+import {
+  avatarOptions,
+  DEFAULT_AVATAR,
+  getAvatarFromDocument,
+  getAvatarSrc,
+  setAvatarCookie,
+} from "@/lib/constants/avatars";
+import { useAuthStore } from "@/lib/store/authStore";
+import { getApiErrorMessage, showErrorToast } from "@/lib/toast";
+
+import css from "./EditProfilePage.module.css";
 
 const Page = () => {
   const router = useRouter();
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
+  const [selectedAvatar, setSelectedAvatar] = useState(DEFAULT_AVATAR);
+  const setUser = useAuthStore((state) => state.setUser);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setUserName(event.target.value);
   };
+
   const handleSaveUser = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
     try {
-      await updateMe({
+      const avatar = getAvatarSrc(selectedAvatar);
+      const updatedUser = await updateMe({
         username: userName,
-        email: userEmail,
       });
+
+      setAvatarCookie(avatar);
+      setUser({
+        ...updatedUser,
+        email: updatedUser.email || userEmail,
+        avatar,
+      });
+
       router.push("/profile");
     } catch (error) {
-      console.error("Oops... some error", error);
+      void showErrorToast(getApiErrorMessage(error));
     }
   };
 
@@ -36,20 +60,39 @@ const Page = () => {
     getMe().then((user) => {
       setUserName(user.username ?? "");
       setUserEmail(user.email ?? "");
+      setSelectedAvatar(getAvatarSrc(getAvatarFromDocument() || user.avatar));
     });
   }, []);
+
   return (
     <main className={css.mainContent}>
       <div className={css.profileCard}>
         <h1 className={css.formTitle}>Edit Profile</h1>
 
         <Image
-          src="/default-avatar.png"
+          src={selectedAvatar}
           alt="User Avatar"
           width={120}
           height={120}
           className={css.avatar}
         />
+
+        <div className={css.avatarPicker}>
+          {avatarOptions.map((avatar) => (
+            <button
+              key={avatar}
+              type="button"
+              className={
+                selectedAvatar === avatar
+                  ? `${css.avatarOption} ${css.active}`
+                  : css.avatarOption
+              }
+              onClick={() => setSelectedAvatar(avatar)}
+            >
+              <Image src={avatar} alt="Avatar option" width={56} height={56} />
+            </button>
+          ))}
+        </div>
 
         <form className={css.profileInfo} onSubmit={handleSaveUser}>
           <div className={css.usernameWrapper}>
@@ -65,15 +108,8 @@ const Page = () => {
 
           <div className={css.usernameWrapper}>
             <label htmlFor="email">Email:</label>
-            <input
-              id="email"
-              value={userEmail}
-              type="text"
-              className={css.input}
-              onChange={handleChange}
-            />
+            <p>{userEmail}</p>
           </div>
-          {/* <p>Email: {userEmail}</p> */}
 
           <div className={css.actions}>
             <button type="submit" className={css.saveButton}>

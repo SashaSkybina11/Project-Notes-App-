@@ -24,6 +24,7 @@ export default function Pagination({
     { length: endPage - startPage + 1 },
     (_, index) => startPage + index,
   );
+  const placeholderCount = Math.max(0, PAGINATION_GROUP_SIZE - pages.length);
 
   const isPrevDisabled = page === 1;
   const isNextDisabled = page === totalPages;
@@ -56,6 +57,12 @@ export default function Pagination({
             >
               {pageNumber}
             </button>
+          </li>
+        ))}
+
+        {Array.from({ length: placeholderCount }, (_, index) => (
+          <li key={`placeholder-${index}`} className={css.placeholder}>
+            <span className={css.pageButton} aria-hidden="true" />
           </li>
         ))}
 

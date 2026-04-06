@@ -1,15 +1,25 @@
 .pagination {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   gap: 8px;
-  margin: 24px 0;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0;
   list-style: none;
   padding: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pagination::-webkit-scrollbar {
+  display: none;
 }
 
 .pagination li {
-  min-width: 36px;
+  flex: 0 0 36px;
+  width: 36px;
   height: 36px;
   border-radius: 999px;
   border: 1px solid #3c3d43ba;
@@ -29,6 +39,7 @@
   color: #3c3d43;
   font-size: 16px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
@@ -67,6 +78,11 @@
   color: #3c3d43;
 }
 
+.placeholder {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .pagination li:first-child .pageButton,
 .pagination li:last-child .pageButton {
   font-size: 18px;
@@ -75,11 +91,11 @@
 @media (max-width: 560px) {
   .pagination {
     gap: 6px;
-    margin: 8px 0 0;
   }
 
   .pagination li {
-    min-width: 32px;
+    flex-basis: 32px;
+    width: 32px;
     height: 32px;
   }
 

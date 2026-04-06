@@ -100,17 +100,23 @@
 
 @media (max-width: 1024px) {
   .list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(260px, 320px));
+    justify-content: center;
   }
 }
 
 @media (max-width: 768px) {
   .list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(260px, 360px);
+    justify-content: center;
   }
 }
 
 @media (max-width: 560px) {
+  .list {
+    grid-template-columns: minmax(240px, 320px);
+  }
+
   .listItem {
     min-height: auto;
     padding: 16px;
@@ -127,8 +133,8 @@
   }
 
   .footer {
-    flex-direction: column;
-    align-items: stretch;
+    justify-content: space-between;
+    align-items: center;
   }
 
   .tag {
@@ -136,7 +142,7 @@
   }
 
   .link {
-    width: 100%;
+    width: auto;
     text-align: center;
   }
 }

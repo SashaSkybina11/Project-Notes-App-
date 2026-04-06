@@ -1,10 +1,10 @@
-// components/AuthProvider/AuthProvider.tsx
-
 "use client";
 
-import { checkSession, getMe } from "@/lib/api/clientApi";
-import { useAuthStore } from "@/lib/store/authStore";
 import { useEffect } from "react";
+
+import { checkSession, getMe } from "@/lib/api/clientApi";
+import { getAvatarFromDocument, getAvatarSrc } from "@/lib/constants/avatars";
+import { useAuthStore } from "@/lib/store/authStore";
 
 type Props = {
   children: React.ReactNode;
@@ -18,17 +18,24 @@ const AuthProvider = ({ children }: Props) => {
 
   useEffect(() => {
     const fetchUser = async () => {
-      // Перевіряємо сесію
       const isAuthenticated = await checkSession();
+
       if (isAuthenticated) {
-        // Якщо сесія валідна — отримуємо користувача
         const user = await getMe();
-        if (user) setUser(user);
-      } else {
-        // Якщо сесія невалідна — чистимо стан
-        clearIsAuthenticated();
+
+        if (user) {
+          setUser({
+            ...user,
+            avatar: getAvatarSrc(getAvatarFromDocument() || user.avatar),
+          });
+        }
+
+        return;
       }
+
+      clearIsAuthenticated();
     };
+
     fetchUser();
   }, [setUser, clearIsAuthenticated]);
 

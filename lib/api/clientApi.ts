@@ -40,6 +40,7 @@ export type CheckSessionRequest = {
 export type UpdateUserRequest = {
   username?: string;
   email?: string;
+  avatar?: string;
 };
 
 export async function fetchNotes(
