@@ -1,6 +1,8 @@
 import axios from "axios";
 
 export const nextServer = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL + "/api",
+  // Use the current app origin in the browser so auth works
+  // even if Next dev starts on a different port.
+  baseURL: "/api",
   withCredentials: true,
 });

@@ -1,5 +1,5 @@
 import { Note, NoteTag } from "@/types/note";
-import { nextServer } from "./api";
+import { api } from "@/app/api/api";
 import { cookies } from "next/headers";
 import { User } from "@/types/user";
 
@@ -32,7 +32,7 @@ export async function fetchNotes(
   params: FetchNotesParams,
 ): Promise<FetchNotesResponse> {
   const cookieHeader = await getCookieHeader();
-  const response = await nextServer.get<FetchNotesResponse>(ENDPOINT, {
+  const response = await api.get<FetchNotesResponse>(ENDPOINT, {
     params,
     headers: {
       Cookie: cookieHeader,
@@ -43,7 +43,7 @@ export async function fetchNotes(
 
 export async function fetchNoteById(id: Note["id"]): Promise<Note> {
   const cookieHeader = await getCookieHeader();
-  const response = await nextServer.get<Note>(`${ENDPOINT}/${id}`, {
+  const response = await api.get<Note>(`${ENDPOINT}/${id}`, {
     headers: {
       Cookie: cookieHeader,
     },
@@ -53,7 +53,7 @@ export async function fetchNoteById(id: Note["id"]): Promise<Note> {
 
 export async function checkSession() {
   const cookieHeader = await getCookieHeader();
-  const res = await nextServer.get("/auth/session", {
+  const res = await api.get("/auth/session", {
     headers: {
       Cookie: cookieHeader,
     },
@@ -64,7 +64,7 @@ export async function checkSession() {
 
 export const updateMe = async (payload: UpdateUserRequest) => {
   const cookieHeader = await getCookieHeader();
-  const res = await nextServer.put<User>("/auth/me", payload, {
+  const res = await api.patch<User>("/users/me", payload, {
     headers: {
       Cookie: cookieHeader,
     },
@@ -75,7 +75,7 @@ export const updateMe = async (payload: UpdateUserRequest) => {
 
 export const getServerMe = async (): Promise<User> => {
   const cookieStore = await cookies();
-  const { data } = await nextServer.get("/users/me", {
+  const { data } = await api.get<User>("/users/me", {
     headers: {
       Cookie: cookieStore.toString(),
     },
