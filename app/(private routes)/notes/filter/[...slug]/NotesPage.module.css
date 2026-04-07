@@ -64,7 +64,7 @@
 
 .notesSection {
   min-width: 0;
-  padding-bottom: 110px;
+  padding-bottom: 40px;
 }
 
 @media (max-width: 1024px) {
