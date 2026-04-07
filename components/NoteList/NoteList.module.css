@@ -69,15 +69,16 @@
 
 .tag {
   display: inline-block;
-  padding: 4px 8px;
-  font-size: 12px;
+  padding: 0.25rem 0.7rem;
   color: #3c3d43;
-  border: 1px solid #3c3d43;
+  font-size: 0.85rem;
   border-radius: 12px;
-  max-width: 100px;
-  white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  border: none;
 }
 
 .link {

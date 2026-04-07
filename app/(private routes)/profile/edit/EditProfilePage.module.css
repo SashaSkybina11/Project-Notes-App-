@@ -40,16 +40,28 @@
 }
 
 .avatarOption {
+  width: 66px;
+  height: 66px;
   padding: 4px;
   border: 1px solid transparent;
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.avatarOptionImage {
+  border-radius: 50%;
+  display: block;
+  object-fit: cover;
 }
 
 .active {
   outline: 1px solid #afafaf;
-  outline-offset: 0, 1px;
+  outline-offset: 1px;
 }
 
 .profileInfo {

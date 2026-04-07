@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import "./globals.css";
 import "izitoast/dist/css/iziToast.min.css";
-import Header from "@/components/Header/Header";
+// import Header from "@/components/Header/Header";
 // import Footer from "@/components/Footer/Footer";
 import TanStackProvider from "@/components/TanStackProvider/TanStackProvider";
 import AuthProvider from "@/components/AuthProvider/AuthProvider";
+import TopBar from "@/components/TopBar/TopBar";
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -45,7 +46,7 @@ export default function RootLayout({
         <TanStackProvider>
           <AuthProvider>
             <div className="appShell">
-              <Header />
+              <TopBar />
               <div className="pageContent">
                 {children}
                 {modal}

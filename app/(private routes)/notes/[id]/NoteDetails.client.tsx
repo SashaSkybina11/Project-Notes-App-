@@ -23,18 +23,28 @@ export default function NoteDetailsClient() {
 
   const tagColor = noteTagColors[data.tag as NoteTag] ?? "#ddd";
 
+  const formattedDate = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(data.createdAt));
+
   return (
-    <div className={css.container}>
-      <div className={css.item}>
-        <div className={css.header}>
-          <h2>{data.title}</h2>
+    <main className={css.main}>
+      <div className={css.container}>
+        <div className={css.item}>
+          <div className={css.header}>
+            <h2>{data.title}</h2>
+          </div>
+          <p className={css.tag} style={{ background: tagColor }}>
+            {data.tag}
+          </p>
+          <p className={css.content}>{data.content}</p>
+          <p className={css.date}>{formattedDate}</p>
         </div>
-        <p className={css.tag} style={{ backgroundColor: tagColor }}>
-          {data.tag}
-        </p>
-        <p className={css.content}>{data.content}</p>
-        <p className={css.date}>{data.createdAt}</p>
       </div>
-    </div>
+    </main>
   );
 }

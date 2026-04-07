@@ -7,16 +7,26 @@
 
 .main {
   flex: 1;
+  padding: 32px 0;
   display: flex;
   align-items: center;
-  padding: 32px 0;
+}
+
+.cards {
+  width: min(100%, 1280px);
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
 }
 
 .container {
-  width: 90%;
-  max-width: 900px;
-  margin: 0px auto;
-  padding: 40px 32px 44px;
+  flex: 1 1 420px;
+  max-width: 560px;
+  min-height: 400px;
+  padding: 40px;
   position: relative;
   border-radius: 28px;
   border: 1px solid rgba(255, 255, 255, 0.8);
@@ -29,6 +39,17 @@
     0 18px 40px rgba(31, 41, 55, 0.12),
     0 0 28px rgba(114, 114, 114, 0.18);
   overflow: hidden;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.container:hover,
+.container:focus-within {
+  transform: scale(1.02);
+  box-shadow:
+    0 24px 44px rgba(31, 41, 55, 0.14),
+    0 0 32px rgba(114, 114, 114, 0.2);
 }
 
 .container::before {
@@ -46,12 +67,18 @@
   pointer-events: none;
 }
 
+.authContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .title {
   position: relative;
   font-size: 36px;
   font-weight: 700;
   color: #1a1a1a;
-  margin-bottom: 28px;
+  margin: 0 0 28px;
   text-align: center;
 }
 
@@ -60,49 +87,45 @@
   font-size: 18px;
   color: #444444;
   line-height: 28px;
-  margin-bottom: 18px;
+  margin: 0 0 18px;
+  text-align: center;
 }
 
-.description:last-child {
-  margin-bottom: 0;
+.actions {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 0 0 20px;
 }
 
-@media (max-width: 768px) {
-  .main {
-    padding: 24px 0;
-  }
-
-  .container {
-    width: 100%;
-    padding: 28px 22px 32px;
-    border-radius: 24px;
-  }
-
-  .title {
-    font-size: 32px;
-    margin-bottom: 22px;
-  }
+.actionButton {
+  white-space: nowrap;
+  min-width: 154px;
+  padding: 6px 12px;
+  font-size: 16px;
+  text-decoration: none;
+  text-align: center;
+  color: #fff;
+  background-color: #3c3d43;
+  border: 1px solid #3c3d43ba;
+  border-radius: 20px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
-@media (max-width: 560px) {
-  .main {
-    padding: 16px 0;
-  }
+.actionButton:hover {
+  background-color: #fff;
+  color: #3c3d43;
+  border-color: #3c3d43ba;
+}
 
-  .container {
-    padding: 24px 16px 28px;
-    border-radius: 20px;
-  }
-
-  .title {
-    font-size: 28px;
-    margin-bottom: 18px;
-  }
-
-  .description {
-    font-size: 16px;
-    line-height: 26px;
-  }
+.actionButton:focus {
+  background-color: #3c3d43;
+  color: #fff;
+  border-color: #3c3d43ba;
 }
 
 .loadingWrapper {
@@ -122,6 +145,86 @@
   color: #000000;
   box-sizing: border-box;
   animation: animloader 1s linear infinite alternate;
+}
+
+@media (max-width: 1024px) {
+  .main {
+    padding: 24px 0;
+  }
+
+  .cards {
+    padding: 0 20px;
+  }
+
+  .container {
+    max-width: 520px;
+    min-height: 360px;
+    padding: 32px 28px;
+  }
+
+  .title {
+    font-size: 32px;
+    margin-bottom: 22px;
+  }
+}
+
+@media (max-width: 768px) {
+  .cards {
+    gap: 20px;
+    padding: 0 16px;
+  }
+
+  .container {
+    flex-basis: 100%;
+    max-width: 100%;
+    min-height: auto;
+    padding: 28px 22px 32px;
+    border-radius: 24px;
+  }
+
+  .container:hover,
+  .container:focus-within {
+    transform: scale(1.01);
+  }
+
+  .actionButton {
+    min-width: 150px;
+  }
+}
+
+@media (max-width: 560px) {
+  .main {
+    padding: 16px 0;
+  }
+
+  .cards {
+    gap: 16px;
+  }
+
+  .container {
+    padding: 24px 16px 28px;
+    border-radius: 20px;
+  }
+
+  .title {
+    font-size: 28px;
+    margin-bottom: 18px;
+  }
+
+  .description {
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .actions {
+    margin-bottom: 18px;
+  }
+
+  .actionButton {
+    width: 100%;
+    max-width: 220px;
+    font-size: 15px;
+  }
 }
 
 @keyframes animloader {

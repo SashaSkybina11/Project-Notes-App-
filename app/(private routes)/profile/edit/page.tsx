@@ -89,7 +89,13 @@ const Page = () => {
               }
               onClick={() => setSelectedAvatar(avatar)}
             >
-              <Image src={avatar} alt="Avatar option" width={56} height={56} />
+              <Image
+                src={avatar}
+                alt="Avatar option"
+                width={56}
+                height={56}
+                className={css.avatarOptionImage}
+              />
             </button>
           ))}
         </div>
