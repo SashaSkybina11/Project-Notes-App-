@@ -6,7 +6,8 @@
 }
 
 .container {
-  width: min(100%, 920px);
+  width: 600px;
+  max-height: 400px;
   padding: 40px;
   position: relative;
   border-radius: 28px;
